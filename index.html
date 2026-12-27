@@ -855,6 +855,8 @@ const pisang=[[36.6,-15,1.2],[37.8,-16.6,1.35],[-37.4,-15,1.2],[-38.6,-13.6,1.3]
 sebar(gPisang,mPisang,palemPot.map((p,i)=>[p[0],p[1],.72,i*2,-.62]));
 const semak=[];const pagarHidup=(x1,z1,x2,z2,s=1)=>{const n=Math.round(Math.hypot(x2-x1,z2-z1)/(.72*s));for(let i=0;i<=n;i++)semak.push([campur(x1,x2,i/n),campur(z1,z2,i/n),s*(1+R()*.25),R()*6]);if(s>.9)padat((x1+x2)/2,(z1+z2)/2,Math.abs(x2-x1)+.7,Math.abs(z2-z1)+.7,0,1)};
 pagarHidup(21.2,-25.6,21.2,-32,.95);pagarHidup(-26,3.4,-36,3.4);pagarHidup(-39,3.4,-50,3.4);pagarHidup(25,3.4,28.4,3.4);pagarHidup(31.6,3.4,50,3.4);pagarHidup(25,22.6,29.8,22.6);pagarHidup(34.4,22.6,43,22.6);pagarHidup(47.2,22.6,50,22.6);pagarHidup(-28,22.6,-50,22.6);
+/* celah pagar di depan rumah teman yang dijenguk pada misi 6; ukurannya saja yang dinolkan supaya susunan tanaman lain tidak berubah */
+for(const q of semak)if(Math.abs(q[1]-22.6)<.01&&q[0]<-30.2&&q[0]>-33.8)q[2]=.0001;
 for(let i=0;i<22;i++)semak.push([-18.6+i*.7,4.55,.52+R()*.16,R()*6,.32]);for(let i=0;i<12;i++)semak.push([13.6+i*.7,4.6,.5+R()*.16,R()*6,.32]);for(let i=0;i<4;i++)semak.push([-2.6+i*1.1,5.55,.4,R()*6,.02]);
 sebar(gSemak,mDaun,semak,{dalam:dD,warna:hj});
 {const a=[],n=sentuh?3600:10000;let j=0;while(a.length<n&&j++<n*6){const x=rr(-60,60),z=rr(-58,46);if(berumput(x,z)&&!kotak.some(k=>x>k.x0-.2&&x<k.x1+.2&&z>k.z0-.2&&z<k.z1+.2))a.push([x,z,.65+R()*.8,R()*6])}var rumput=sebar(helai(8,.2,.012,.2,'#4a6c2b','#86a94c'),mRumput,a,{bay:false,warna:['#ffffff','#e9f0b8','#cfe3a6','#f3e6a6'].map(col)})}
@@ -995,11 +997,13 @@ const RAKT=[0,1,2].map(i=>[5.1,.66,1.2+i*.5]);
  {const m=lukisan(1.8,.7,512,(q,w,h)=>arab(q,h*.62,'الله أكبر',w/2,h*.5,'#f3c64a'),x-7.5,4.72,z,PI/2,{ortu:g,tembus:1})}
  ubinM(15.4,12.6,x,z,g,(q,w,h)=>{q.fillStyle='#1c6b4d';q.fillRect(0,0,w,h);const s=w/12;for(let i=0;i<12;i++){q.fillStyle=i%2?'#1f7655':'#1a6548';q.fillRect(i*s,0,s,h);q.fillStyle='#e0b84a';q.fillRect(i*s,0,4,h);q.fillStyle='rgba(224,184,74,.35)';for(let j=0;j<18;j++){const y=(j+.5)*h/18;q.beginPath();q.arc(i*s+s*.5,y,s*.16,0,7);q.fill();q.fillRect(i*s+s*.46,y-s*.3,s*.08,s*.6)}}})}
 /* batas jalan: sekolah, jalan raya, jembatan, lalu kampung sawah */
+{const i=kotak.findIndex(k=>Math.abs(k.x0+50.35)<.02&&Math.abs(k.z0-22.25)<.02),k=kotak[i];kotak.splice(i,1,{...k,x1:-33.7},{...k,x0:-30.3})}
 function pagari(o){if(diDalam){const c=RUANG[diDalam];o.x=jepit(o.x,c.x-c.hx,c.x+c.hx);o.z=jepit(o.z,c.z-c.hz,c.z+c.hz);return}
   if(zonaKini){zonaKini.pagar(o);return}
   if(alamPagar&&alamPagar(o))return;
   o.x=jepit(o.x,-171,176);
   if(o.x<-46){if(o.x<-94){o.z=jepit(o.z,o.x>-128.6&&o.x<-113.4?1.3:2.6,40);return}if(o.z<3.2){if(-46-o.x<3.2-o.z&&o.x>-47)o.x=-46;else o.z=3.2}if(o.z>22)o.z=22;return}
+  if(o.z>22&&o.x>-34.2&&o.x<-29.8){o.x=jepit(o.x,-33.4,-30.6);o.z=Math.min(o.z,26.5);return} // halaman rumah teman di barat
   if(o.x<=48){o.z=jepit(o.z,-38.8,o.x>40&&o.x<46.8?26.6:o.x>30.1&&o.x<33.2?27.2:22);return}
   if(o.x<92.5){if(o.z<3.2){if(o.x-48<3.2-o.z&&o.x<49)o.x=48;else o.z=3.2}if(o.z>22)o.z=22}else o.z=jepit(o.z,-31.6,o.x<96?22:38)}
 await napas(0.672);
@@ -5829,7 +5833,7 @@ function langkahDunia(dt){uT.value+=dt;gerakIkut(dt);gerakBalon();gerakObrolan(d
         tuju.x=20.6;tuju.z=TBK.z0+Math.min(.98,tuju.k+.02)*TBK.L;const s=`Cat temboknya, susuri ke kanan: ${Math.round(tuju.k*100)}%`;if(s!=tuju.teks){tuju.teks=s;segarHud()}if(tuju.k>=1){aturCat(1);const t=tuju;tuju=null;pemain.mode='diam';t.cat()}}
       else if(tuju.sampah){const L=SAMPAH.filter(s=>s.misi==S.misi&&!S.pungut.includes(s.i)),s=L.filter(s=>s.m.visible);if(!L.length){const t=tuju;tuju=null;pemain.mode='diam';t.sampah()}else{let b=null,bd=99;for(const e of diTangan>3||!s.length?tong.map(q=>({x:q[0],z:q[1]})):s){const j=Math.hypot(PM.x-e.x,PM.z-e.z);if(j<bd){bd=j;b=e}}tuju.x=b.x;tuju.z=b.z;const t=diTangan>3||!s.length?'Buang ke tempat sampah':`Angkat sampah dari saluran, ${s.length} lagi`;if(t!=tuju.teks){tuju.teks=t;segarHud()}}}
       else if(tuju.jeruk){for(const p of pengikut){const g=p.o.g.position;let b=null,e=99;for(const j of JL)if(j.ada&&j.t===undefined&&!j.milik){const q=Math.hypot(g.x-j.p.x,g.z-j.p.z);if(q<e){e=q;b=j}}if(b&&e<1.0&&(p.jd=(p.jd||0)-dt)<0){p.jd=1.5;b.ada=false;bunyi('ambil');hitungHud()}}let n=0;for(const j of JL)if(j.ada){if(j.t===undefined&&Math.hypot(PM.x-j.p.x,PM.z-j.p.z)<1.05)j.t=0;if(j.t!==undefined){j.t+=dt*3.6;const k=Math.min(1,j.t);j.p.lerp(_v3.set(PM.x,1.0,PM.z),k*.45);j.s=1-k*.5;if(j.t>=1){j.ada=false;j.t=undefined;bunyi('ambil');hitungHud()}}n++}segarL();if(!n){const t=tuju;tuju=null;hitungHud();t.jeruk()}else{let b=null,bd=99;for(const j of JL)if(j.ada){const e=Math.hypot(PM.x-j.p.x,PM.z-j.p.z);if(e<bd){bd=e;b=j.p}}if(b){tuju.x=b.x;tuju.z=b.z}}}
-      else if(d<tuju.r&&PM.di&&!ruangBebas){const t=tuju;tuju=null;if(kendara&&!t.sepeda)naikSepeda(false);pemain.mode='diam';t.ok()}}}else if(mode!='main'||sibuk)$('aksi').hidden=true;if(!$('pita').hidden)$('aksi').hidden=true;
+      else if((d<tuju.r||tuju.r&&d<tuju.r+1.6&&(tuju.dekat=(tuju.dekat||0)+dt)>5)&&PM.di&&!ruangBebas){const t=tuju;tuju=null;if(kendara&&!t.sepeda)naikSepeda(false);pemain.mode='diam';t.ok()}}}else if(mode!='main'||sibuk)$('aksi').hidden=true;if(!$('pita').hidden)$('aksi').hidden=true;
   if(mode=='main'&&tuju&&!tuju.nomor&&!tuju.polos){const tj=ruangBebas&&!tuju.guru?{x:RUANG[ruangBebas].masuk[0],z:RUANG[ruangBebas].masuk[1]}:tuju;panah.visible=true;const a=Math.atan2(tj.x-PM.x,tj.z-PM.z),r=1.15+Math.sin(uT.value*5)*.07;panah.position.set(PM.x+Math.sin(a)*r,.09+tanahY(PM.x+Math.sin(a)*r,PM.z+Math.cos(a)*r),PM.z+Math.cos(a)*r);panah.rotation.y=a;tiangTuju.visible=!!tuju.r&&!ruangBebas;tiangTuju.position.set(tuju.x,1.6+tanahY(tuju.x,tuju.z),tuju.z)}else panah.visible=tiangTuju.visible=false;
   for(const s of SAMPAH)if(s.k.visible){const q=1+Math.sin(uT.value*4+s.i)*.12;s.k.scale.set(q,q,1)}
   for(const a of ayam2){a.t-=dt;const dx=a.tx-a.g.position.x,dz=a.tz-a.g.position.z,l=Math.hypot(dx,dz);if(a.g.position.x==0&&a.g.position.z==0)a.g.position.set(a.x,0,a.z);if(l>.06&&a.t<2.2){a.g.position.x+=dx/l*dt*.5;a.g.position.z+=dz/l*dt*.5;a.g.rotation.y=Math.atan2(dx,dz);a.g.rotation.x=0}else a.g.rotation.x=Math.max(0,Math.sin(uT.value*7+a.x))*.5;if(a.t<0){a.t=2.5+Math.random()*4;a.tx=a.x+(Math.random()-.5)*2.4;a.tz=a.z+(Math.random()-.5)*2.4}}
